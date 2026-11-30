@@ -1,8 +1,15 @@
+import pytest
+
 from gestion_notes.notes import admis, mention, moyenne
 
 
 def test_moyenne_simple():
     assert moyenne([10, 12, 14]) == 12
+
+
+def test_moyenne_liste_vide():
+    with pytest.raises(ValueError, match="liste de notes vide"):
+        moyenne([])
 
 
 def test_mentions():
