@@ -14,7 +14,9 @@ def main(argv=None):
     parser.add_argument("fichier", help="fichier CSV de notes (nom;note1;note2;...)")
     parser.add_argument("--export", metavar="FICHIER", help="exporter le classement en CSV")
     parser.add_argument("--json", metavar="FICHIER", help="exporter le classement en JSON")
-    parser.add_argument("--tri", choices=["moyenne", "nom"], default="moyenne", help="critère de tri")
+    parser.add_argument(
+        "--tri", choices=["moyenne", "nom"], default="moyenne", help="critère de tri"
+    )
     args = parser.parse_args(argv)
 
     etudiants = lire_csv(args.fichier)
