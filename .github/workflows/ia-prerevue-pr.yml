@@ -1,65 +1,43 @@
 name: Pré-revue IA des Pull Requests
 
 on:
-pull_request:
-branches: [develop, main]
-types: [opened, synchronize]
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize]
 
 permissions:
-contents: read
-pull-requests: write
-models: read
+  contents: read
+  pull-requests: write
+  models: read
 
 jobs:
-prerevue-ia:
-runs-on: ubuntu-latest
-steps:
-  - name: Récupérer le dépôt
-    uses: actions/checkout@v4
-    with:
-      fetch-depth: 0
+  prerevue-ia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
 
-  - name: Générer et poster la pré-revue IA via GitHub Models
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-    run: |
-      git diff "$BASE_SHA" "$HEAD_SHA" | head -c 12000 > diff.txt
-      python3 - << 'PY'
-      import json, os, urllib.request
-
-      with open("diff.txt", encoding="utf-8", errors="ignore") as f:
-          diff = f.read()
-
-      payload = json.dumps({
-          "model": "openai/gpt-4o-mini",
-          "messages": [
-              {
-                  "role": "system",
-                  "content": "Tu es un assistant de pré-revue de code Python. Analyse brièvement ce diff git (qualité, bugs potentiels, tests manquants) en français en 5 lignes maximum."
-              },
-              {"role": "user", "content": diff}
-          ]
-      }).encode("utf-8")
-
-      req = urllib.request.Request(
-          "https://github.ai",
-          data=payload,
-          headers={
-              "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-              "Content-Type": "application/json"
-          }
-      )
-      try:
-          with urllib.request.urlopen(req, timeout=30) as resp:
-              data = json.loads(resp.read().decode("utf-8"))
-              avis = data["choices"][0]["message"]["content"]
-      except Exception as e:
-          avis = f"Pré-revue IA indisponible pour cette exécution ({e})."
-
-      with open("comment.md", "w", encoding="utf-8") as out:
-          out.write("### 🤖 Pré-revue automatisée (GitHub Models)\n\n" + avis + "\n\n*Note : cette analyse est indicative et ne remplace pas la revue humaine obligatoire.*")
-      PY
-      gh pr comment "$PR_NUMBER" --body-file comment.md
+      - name: Pré-revue IA via GitHub Models
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          API_HOST: models.github.ai
+        run: |
+          git diff "$BASE_SHA" "$HEAD_SHA" | head -c 12000 > diff.txt
+          python3 -c '
+          import json, os, urllib.request
+          diff = open("diff.txt", encoding="utf-8", errors="ignore").read()
+          url = "https://" + os.environ["API_HOST"] + "/inference/chat/completions"
+          body = json.dumps({"model": "openai/gpt-4o-mini", "messages": [{"role": "system", "content": "Pré-revue concise en français (5 lignes max)."}, {"role": "user", "content": diff}]}).encode()
+          req = urllib.request.Request(url, data=body, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Content-Type": "application/json"})
+          try:
+              avis = json.loads(urllib.request.urlopen(req, timeout=30).read().decode())["choices"]["message"]["content"]
+          except Exception as e:
+              avis = f"Pré-revue IA indisponible ({e})."
+          open("comment.md", "w", encoding="utf-8").write("### 🤖 Pré-revue IA (GitHub Models)\n\n" + avis)
+          '
+          gh pr comment "$PR_NUMBER" --body-file comment.md
