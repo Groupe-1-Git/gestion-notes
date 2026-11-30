@@ -28,3 +28,4 @@ def test_cli_affiche_admis_ajourne(tmp_path, capsys):
     sortie = capsys.readouterr().out.strip().splitlines()
     assert sortie[0].endswith("Admis")
     assert sortie[1].endswith("Ajourné")
+
