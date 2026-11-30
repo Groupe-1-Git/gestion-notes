@@ -31,3 +31,17 @@ def test_mention_excellent():
     assert mention(17.99) == "Très bien"
     assert mention(18) == "Excellent"
     assert mention(20) == "Excellent"
+
+
+def test_moyenne_ponderee():
+    assert moyenne([10, 15], [1, 3]) == 13.75
+    assert moyenne([12, 14, 16], [2, 1, 1]) == 13.5
+
+
+def test_moyenne_ponderee_erreurs():
+    import pytest
+
+    with pytest.raises(ValueError):
+        moyenne([10, 15], [1])
+    with pytest.raises(ValueError):
+        moyenne([10, 15], [0, 0])
