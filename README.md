@@ -50,3 +50,17 @@ git config core.hooksPath .githooks
 * `donnees/` : Fichier de notes d'exemple (`exemple.csv`)
 * `site/` & `outils/` : Modèle GitHub Pages et scripts d'initialisation
 * Consultez `EQUIPE.md` et `CONTRIBUTING.md` pour les règles de contribution.
+
+## Exemple de sortie
+```text
+\$ python -m gestion_notes donnees/exemple.csv
+  1  Carine        17.00  Très bien   Admis
+  2  Emmanuel      15.00  Bien        Admis
+  3  Abena         13.00  Assez bien  Admis
+  4  Bella         13.00  Assez bien  Admis
+  5  Fanta         11.00  Passable    Admis
+  6  Daouda         9.33  Ajourné     Ajourné
+```
+
+## Site du projet
+* Documentation et notes de version en ligne : https://github.io
