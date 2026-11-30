@@ -1,4 +1,5 @@
 """Statistiques simples sur une liste de notes."""
+from .notes import admis
 
 
 def ecart(notes):
@@ -13,3 +14,11 @@ def mediane(notes):
     if len(triees) % 2:
         return triees[milieu]
     return (triees[milieu - 1] + triees[milieu]) / 2
+
+
+def taux_reussite(moyennes):
+    """Pourcentage d'étudiants admis (moyenne >= 10)."""
+    if not moyennes:
+        return 0.0
+    nb_admis = sum(1 for m in moyennes if admis(m))
+    return round((nb_admis / len(moyennes)) * 100, 2)
