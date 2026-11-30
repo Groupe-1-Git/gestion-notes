@@ -1,7 +1,9 @@
-# Équipe
+# Équipe du projet Gestion des Notes
 
-Complétez une ligne par membre. Le login GitHub doit être celui qui apparaît dans l'historique des commits.
-
-| Nom et prénom | Login GitHub | Spécialité | Rôle principal dans le projet |
-|---|---|---|---|
-| | | | |
+| Nom / Prénom | Pseudo GitHub | Rôle |
+| :--- | :--- | :--- |
+| Gabrielle Zengue | @ZengueGabrielle | Chef de groupe / Gestion dépôt & CI |
+| Brad | @Choussi69 | Documentation / Guide de contribution |
+| Divine Yongwa | @divineyongwa-prog | CODEOWNERS / Développement |
+| Noah Boris | @Noahboris | Développement / Équipe |
+| Wendy | @wendy229 | Tests / Équipe |

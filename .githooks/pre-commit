@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+max_size=$((5 * 1024 * 1024)) # 5 Mo
+
+for file in $(git diff --cached --name-only --diff-filter=ACM); do
+    # 1. Bloquer les fichiers .env et clés privées
+    if [[ "$file" =~ (^|/)\.env($|\.) ]] || [[ "$file" =~ \.(pem|key|p12|pfx)$ ]] || [[ "$(basename "$file")" =~ ^id_(rsa|ed25519|ecdsa)$ ]]; then
+        echo "❌ ERREUR : Fichier sensible interdit dans le dépôt : $file"
+        exit 1
+    fi
+
+    # 2. Bloquer les fichiers de plus de 5 Mo
+    if [ -f "$file" ]; then
+        size=$(wc -c < "$file")
+        if [ "$size" -gt "$max_size" ]; then
+            echo "❌ ERREUR : Le fichier $file dépasse la limite de 5 Mo ($size octets)."
+            exit 1
+        fi
+    fi
+done

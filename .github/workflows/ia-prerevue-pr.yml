@@ -1,0 +1,43 @@
+name: Pré-revue IA des Pull Requests
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  models: read
+
+jobs:
+  prerevue-ia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Pré-revue IA via GitHub Models
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          API_HOST: models.github.ai
+        run: |
+          git diff "$BASE_SHA" "$HEAD_SHA" | head -c 12000 > diff.txt
+          python3 -c '
+          import json, os, urllib.request
+          diff = open("diff.txt", encoding="utf-8", errors="ignore").read()
+          url = "https://" + os.environ["API_HOST"] + "/inference/chat/completions"
+          body = json.dumps({"model": "openai/gpt-4o-mini", "messages": [{"role": "system", "content": "Pré-revue concise en français (5 lignes max)."}, {"role": "user", "content": diff}]}).encode()
+          req = urllib.request.Request(url, data=body, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Content-Type": "application/json"})
+          try:
+              avis = json.loads(urllib.request.urlopen(req, timeout=30).read().decode())["choices"]["message"]["content"]
+          except Exception as e:
+              avis = f"Pré-revue IA indisponible ({e})."
+          open("comment.md", "w", encoding="utf-8").write("### 🤖 Pré-revue IA (GitHub Models)\n\n" + avis)
+          '
+          gh pr comment "$PR_NUMBER" --body-file comment.md

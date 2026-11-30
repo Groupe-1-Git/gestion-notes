@@ -1,0 +1,60 @@
+name: Intégration Continue (CI)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  tests-et-lint:
+    name: Tests Pytest & Lint Ruff
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Configurer Python 3.12
+        uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f # v5.1.1
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Vérifier le style avec Ruff
+        run: ruff check .
+
+      - name: Lancer les tests avec Pytest
+        run: pytest
+
+  verifier-commits:
+    name: Vérifier Conventional Commits
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Récupérer l'historique Git
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Contrôler les messages de commit de la PR
+        run: |
+          regex="^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9_-]+\))?!?: .+"
+          commits=$(git log --format=%s origin/${{ github.base_ref }}..HEAD)
+          echo "Commits à vérifier :"
+          echo "$commits"
+          while IFS= read -r msg; do
+            if [ -n "$msg" ] && ! [[ "$msg" =~ ^Merge ]] && ! [[ "$msg" =~ $regex ]]; then
+              echo "❌ Commit invalide : $msg"
+              exit 1
+            fi
+          done <<< "$commits"
+          echo "✅ Tous les commits respectent Conventional Commits."
