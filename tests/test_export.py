@@ -8,8 +8,8 @@ def test_export(tmp_path):
     fichier = tmp_path / "classement.csv"
     exporter_csv([(1, "Carine", 17.0), (2, "Abena", 13.0)], fichier)
     lignes = fichier.read_text(encoding="utf-8").splitlines()
-    assert lignes == "rang;nom;moyenne;mention"
-    assert lignes == "1;Carine;17.00;Très bien"
+    assert lignes[0] == "rang;nom;moyenne;mention"
+    assert lignes[1] == "1;Carine;17.00;Très bien"
 
 
 def test_export_json(tmp_path):
@@ -27,4 +27,4 @@ def test_cli_json(tmp_path):
     main(["donnees/exemple.csv", "--json", str(fichier_json)])
     donnees = json.loads(fichier_json.read_text(encoding="utf-8"))
     assert len(donnees) > 0
-    assert set(donnees.keys()) == {"rang", "nom", "moyenne", "mention"}
+    assert set(donnees[0].keys()) == {"rang", "nom", "moyenne", "mention"}

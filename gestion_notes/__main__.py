@@ -27,7 +27,7 @@ def main(argv=None):
 
     lignes = classer(etudiants_valides)
     if args.tri == "nom":
-        lignes = sorted(lignes, key=lambda ligne: ligne.lower())
+        lignes = sorted(lignes, key=lambda ligne: ligne[1].lower())
 
     for rang, nom, moy in lignes:
         statut = "Admis" if admis(moy) else "Ajourné"
