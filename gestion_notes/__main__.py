@@ -13,7 +13,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="gestion_notes", description="Classement d'une promotion")
     parser.add_argument("fichier", help="fichier CSV de notes (nom;note1;note2;...)")
     parser.add_argument("--export", metavar="FICHIER", help="exporter le classement en CSV")
-    parser.add_argument("--tri", choices=["moyenne", "nom"], default="moyenne", help="critère de tri")
+    parser.add_argument(
+        "--tri", choices=["moyenne", "nom"], default="moyenne", help="critère de tri"
+    )
     args = parser.parse_args(argv)
 
     etudiants = lire_csv(args.fichier)
