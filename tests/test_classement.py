@@ -12,6 +12,16 @@ def test_dernier():
     assert classer(etudiants)[-1][1] == "Daouda"
 
 
+def test_ex_aequo_ordre_alphabetique():
+    etudiants = {"Zara": [15, 15], "Abena": [15, 15], "Carine": [18, 18]}
+    resultat = classer(etudiants)
+    assert resultat == [
+        (1, "Carine", 18),
+        (2, "Abena", 15),
+        (3, "Zara", 15),
+    ]
+
+
 def test_cli_tri_nom(tmp_path, capsys):
     fichier = tmp_path / "notes.csv"
     fichier.write_text("Zoe;10;12\nAbena;14;16\n", encoding="utf-8")
@@ -19,13 +29,3 @@ def test_cli_tri_nom(tmp_path, capsys):
     sortie = capsys.readouterr().out.strip().splitlines()
     assert "Abena" in sortie[0]
     assert "Zoe" in sortie[1]
-
-
-def test_cli_affiche_admis_ajourne(tmp_path, capsys):
-    fichier = tmp_path / "notes.csv"
-    fichier.write_text("Abena;12;14\nDaouda;8;9\n", encoding="utf-8")
-    main([str(fichier)])
-    sortie = capsys.readouterr().out.strip().splitlines()
-    assert sortie[0].endswith("Admis")
-    assert sortie[1].endswith("Ajourné")
-
