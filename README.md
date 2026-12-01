@@ -64,3 +64,5 @@ git config core.hooksPath .githooks
 
 ## Site du projet
 * Documentation et notes de version en ligne : https://github.io
+
+Site déployé : https://groupe-1-git.github.io/gestion-notes/
